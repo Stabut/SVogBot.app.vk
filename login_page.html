@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — StarBut</title>
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --vk-blue: #4a76a8;
+            --primary: #4a69bd;
+            --text: #333;
+            --muted: #666;
+            --danger: #e74c3c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .login-card {
+            background: var(--card);
+            padding: 2.5rem 2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            margin: 0 0 0.5rem;
+            font-size: 1.8rem;
+            color: var(--vk-blue);
+        }
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+        .vk-login-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            background: var(--vk-blue);
+            color: #fff;
+            border: none;
+            padding: 0.9rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .vk-login-btn:hover {
+            background: #3b5998;
+        }
+        .vk-login-btn:disabled {
+            background: #9db3d0;
+            cursor: not-allowed;
+        }
+        .loading {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-top: 1rem;
+        }
+        .error {
+            color: var(--danger);
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .docs {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .docs a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .docs a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>StarBut — вход</h1>
+        <p class="subtitle">Войдите через ВКонтакте, чтобы увидеть свои сообщества и настроить бота</p>
+
+        <a href="#" id="vkLoginBtn" class="vk-login-btn">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M10 0C4.48 0 0 4.48 0 10s4.48 10 10 10 10-4.48 10-10S15.52 0 10 0zm3.91 12.29c-.39-.39-1.02-.39-1.41 0L8.71 11.3a1.003 1.003 0 00-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0l5.29-5.29c.39-.39.39-1.02 0-1.41l-5.29-5.29a1.003 1.003 0 00-1.41 0l-2.59 2.59c-.39.39-.39 1.02 0 1.41L13.59 9.7c-.39.39-1.02.39-1.41 0l-5.29 5.29z"/>
+            </svg>
+            Войти через ВКонтакте
+        </a>
+
+        <div id="loading" class="loading" style="display:none;">Авторизация...</div>
+        <div id="errorMsg" class="error" style="display:none;"></div>
+
+        <div class="docs">
+            <a href="polzovatelskoe_soglashenie.html">Пользовательское соглашение</a> |
+            <a href="politika_konfidencialnosti.html">Политика конфиденциальности</a>
+        </div>
+    </div>
+
+    <script>
+        const APP_ID = 'ВАШ_APP_ID'; // <-- замените на ID вашего приложения
+        const REDIRECT_URI = window.location.origin + window.location.pathname; // возврат сюда же
+        const COMMUNITIES_URL = 'https://ваш-сайт.ru/my_communities_page.html'; // <-- адрес страницы со списком сообществ
+
+        const vkLoginBtn = document.getElementById('vkLoginBtn');
+        const loading = document.getElementById('loading');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Получаем access_token из hash-фрагмента URL
+        function getAccessTokenFromHash() {
+            const hash = window.location.hash.substring(1);
+            const params = new URLSearchParams(hash);
+            return params.get('access_token');
+        }
+
+        // Строим URL авторизации VK
+        function getAuthUrl() {
+            const scope = 'groups'; // нужен доступ к группам пользователя
+            const display = 'page';
+            const v = '5.199';
+            return `https://oauth.vk.com/authorize?client_id=${APP_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&scope=${scope}&display=${display}&response_type=token&v=${v}`;
+        }
+
+        // Если уже есть токен в hash — сразу уходим на список сообществ
+        const token = getAccessTokenFromHash();
+        if (token) {
+            // Токен получен — переходим на страницу сообществ, передавая токен (или можно сразу делать запросы здесь)
+            // Для безопасности лучше отправить токен на бэкенд, проверить и выдать сессию.
+            // Здесь упрощённо: редирект с токеном в URL (не для продакшена!).
+            window.location.href = `${COMMUNITIES_URL}?access_token=${token}`;
+            return;
+        }
+
+        // Обработчик кнопки входа
+        vkLoginBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            loading.style.display = 'block';
+            vkLoginBtn.style.display = 'none';
+            window.location.href = getAuthUrl();
+        });
+
+        // Показ ошибки, если VK вернул error
+        const hash = window.location.hash.substring(1);
+        if (hash) {
+            const params = new URLSearchParams(hash);
+            const error = params.get('error');
+            if (error) {
+                loading.style.display = 'none';
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = 'Ошибка авторизации: ' + (params.get('error_description') || error);
+                vkLoginBtn.style.display = 'inline-flex';
+            }
+        }
+    </script>
+</body>
+</html>
