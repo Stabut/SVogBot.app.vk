@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки бота StarBut — сообщество</title>
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --primary: #4a69bd;
+            --primary-dark: #3b5998;
+            --text: #333;
+            --muted: #666;
+            --border: #e0e0e0;
+            --danger: #e74c3c;
+            --success: #28a745;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+        }
+        .subtitle {
+            color: var(--muted);
+            margin-top: 0.5rem;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .row {
+            display: flex;
+            gap: 1rem;
+        }
+        .row .form-group {
+            flex: 1;
+        }
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .toggle-group input[type="checkbox"] {
+            width: auto;
+        }
+        button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #3b5998;
+        }
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            display: none;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .docs {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .docs a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Настройки бота StarBut</h1>
+            <p class="subtitle">Конфигурация для сообщества ВКонтакте</p>
+        </header>
+
+        <div id="loading" class="card">
+            <p>Загрузка данных сообщества...</p>
+        </div>
+
+        <div id="noAccess" class="card" style="display:none;">
+            <p style="color: var(--danger); font-weight: 600;">⛔ У вас нет прав администратора в этом сообществе.</p>
+            <p>Настройки бота может менять только администратор сообщества.</p>
+        </div>
+
+        <form id="settingsForm" class="card" style="display:none;">
+            <input type="hidden" id="communityId" name="communityId">
+
+            <h2>1. Привязка к Minecraft-серверу</h2>
+            <div class="form-group">
+                <label for="serverId">Сервер из вашего списка</label>
+                <select id="serverId" name="serverId" required>
+                    <option value="">Выберите сервер</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="serverName">Название сервера (для уведомлений пользователю)</label>
+                <input type="text" id="serverName" name="serverName" placeholder="Например: SkyBlock | play.skyblock.ru" required>
+            </div>
+
+            <h2>2. Куда отправлять обращения</h2>
+            <div class="form-group">
+                <label for="notifyUserId">ID администратора для уведомлений (VK ID)</label>
+                <input type="text" id="notifyUserId" name="notifyUserId" placeholder="Например: 123456789" required>
+                <small>Куда бот будет присылать новые тикеты. Обычно это ID главного админа сервера.</small>
+            </div>
+
+            <div class="toggle-group">
+                <input type="checkbox" id="allowPublicReplies" name="allowPublicReplies">
+                <label for="allowPublicReplies">Разрешить публичные ответы в обсуждениях сообщества</label>
+            </div>
+
+            <h2>3. Правила обращения</h2>
+            <div class="form-group">
+                <label for="prefix">Префикс команд бота в сообщениях</label>
+                <input type="text" id="prefix" name="prefix" value="!" maxlength="2" placeholder="!">
+                <small>Например: !support, !help. Оставьте пустым — будет использоваться стандартный.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="minRole">Минимальная роль для обращения</label>
+                <select id="minRole" name="minRole">
+                    <option value="all">Любой игрок</option>
+                    <option value="vip">VIP и выше</option>
+                    <option value="premium">Premium и выше</option>
+                    <option value="admin">Только админы</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="autoCloseDays">Автоматически закрывать обращения через (дней)</label>
+                <input type="number" id="autoCloseDays" name="autoCloseDays" min="1" max="365" value="30">
+            </div>
+
+            <div class="form-group">
+                <label for="welcomeMsg">Приветственное сообщение пользователю</label>
+                <textarea id="welcomeMsg" name="welcomeMsg" placeholder="Здравствуйте! Опишите вашу проблему...">Здравствуйте! Опишите вашу проблему подробно. Мы ответим вам в личные сообщения ВКонтакте.</textarea>
+            </div>
+
+            <div id="formError" class="status error"></div>
+            <div id="formSuccess" class="status success"></div>
+
+            <button type="submit" id="saveBtn">Сохранить настройки</button>
+            <button type="button" id="testBtn" style="margin-left: 1rem; background: #6c757d;">Проверить отправку тестового тикета</button>
+        </form>
+
+        <div class="docs">
+            <a href="polzovatelskoe_soglashenie.html">Пользовательское соглашение</a> |
+            <a href="politika_konfidencialnosti.html">Политика конфиденциальности</a>
+        </div>
+    </div>
+
+    <footer>
+        © StarBut, 2026. Настройки бота технической поддержки.
+    </footer>
+
+    <script>
+        const communityId = new URLSearchParams(window.location.search).get('group_id') || '';
+        document.getElementById('communityId').value = communityId;
+
+        const form = document.getElementById('settingsForm');
+        const loading = document.getElementById('loading');
+        const noAccess = document.getElementById('noAccess');
+        const errorBox = document.getElementById('formError');
+        const successBox = document.getElementById('formSuccess');
+        const saveBtn = document.getElementById('saveBtn');
+
+        function checkAdminRights() {
+            // ЗАМЕНИТЕ НА РЕАЛЬНУЮ ПРОВЕРКУ ПРАВ ЧЕРЕЗ VK API
+            const isAdmin = true;
+            if (!isAdmin) {
+                loading.style.display = 'none';
+                noAccess.style.display = 'block';
+                return false;
+            }
+            loading.style.display = 'none';
+            form.style.display = 'block';
+            loadSettings();
+            return true;
+        }
+
+        async function loadSettings() {
+            try {
+                // Заглушка данных — замените на fetch('/api/community/'+communityId+'/settings')
+                const data = {
+                    serverId: '1',
+                    serverName: 'SkyBlock | play.skyblock.ru',
+                    notifyUserId: '123456789',
+                    allowPublicReplies: false,
+                    prefix: '!',
+                    minRole: 'all',
+                    autoCloseDays: 30,
+                    welcomeMsg: 'Здравствуйте! Опишите вашу проблему подробно. Мы ответим вам в личные сообщения ВКонтакте.'
+                };
+                document.getElementById('serverId').value = data.serverId;
+                document.getElementById('serverName').value = data.serverName;
+                document.getElementById('notifyUserId').value = data.notifyUserId;
+                document.getElementById('allowPublicReplies').checked = data.allowPublicReplies;
+                document.getElementById('prefix').value = data.prefix;
+                document.getElementById('minRole').value = data.minRole;
+                document.getElementById('autoCloseDays').value = data.autoCloseDays;
+                document.getElementById('welcomeMsg').value = data.welcomeMsg;
+            } catch (e) {
+                showError('Не удалось загрузить настройки.');
+            }
+        }
+
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.style.display = 'block';
+            setTimeout(() => errorBox.style.display = 'none', 5000);
+        }
+
+        function showSuccess(msg) {
+            successBox.textContent = msg;
+            successBox.style.display = 'block';
+            setTimeout(() => successBox.style.display = 'none', 5000);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Сохраняем...';
+            errorBox.style.display = 'none';
+            successBox.style.display = 'none';
+
+            const formData = new FormData(form);
+            const settings = {
+                communityId: formData.get('communityId'),
+                serverId: formData.get('serverId'),
+                serverName: formData.get('serverName'),
+                notifyUserId: formData.get('notifyUserId'),
+                allowPublicReplies: formData.get('allowPublicReplies') === 'on',
+                prefix: formData.get('prefix') || '!',
+                minRole: formData.get('minRole'),
+                autoCloseDays: parseInt(formData.get('autoCloseDays')) || 30,
+                welcomeMsg: formData.get('welcomeMsg')
+            };
+
+            if (!settings.serverId || !settings.serverName || !settings.notifyUserId) {
+                showError('Заполните все обязательные поля.');
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Сохранить настройки';
+                return;
+            }
+
+            try {
+                // Замените на реальный POST на ваш API
+                await new Promise(r => setTimeout(r, 1000));
+                showSuccess('Настройки успешно сохранены!');
+            } catch (err) {
+                showError('Ошибка при сохранении: ' + err.message);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Сохранить настройки';
+            }
+        });
+
+        document.getElementById('testBtn')?.addEventListener('click', () => {
+            alert('Тестовая отправка тикета. Подключите реальный вызов метода отправки.');
+        });
+
+        checkAdminRights();
+    </script>
+</body>
+</html>
